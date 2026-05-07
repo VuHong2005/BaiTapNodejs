@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sách Đang Mượn</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(30, 27, 75, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-logo {
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo span {
+            background: #6366f1;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 1rem;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+        }
+
+        .topbar-greeting {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.85rem;
+        }
+
+        .topbar-greeting strong {
+            color: #fff;
+        }
+
+        .btn-nav {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 7px 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 0.83rem;
+        }
+
+        .btn-nav:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
+        }
+
+        .btn-logout {
+            color: #fca5a5;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 7px 16px;
+            border: 1.5px solid #f87171;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 0.83rem;
+        }
+
+        .btn-logout:hover {
+            background: #f87171;
+            color: #fff;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            padding: 40px 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .page-header-left h2 {
+            font-size: 1.6rem;
+            color: #1e293b;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .page-header-left p {
+            color: #64748b;
+            font-size: 0.87rem;
+            margin-top: 5px;
+        }
+
+        .count-badge {
+            background: #eef2ff;
+            color: #6366f1;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 20px;
+            border: 1.5px solid #c7d2fe;
+        }
+
+        /* ===== TABLE CARD ===== */
+        .table-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ===== BADGES ===== */
+        .code-badge {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #eef2ff;
+            color: #6366f1;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.3px;
+            border: 1px solid #c7d2fe;
+        }
+
+        .tensach-text {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .ngay-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0fdf4;
+            color: #16a34a;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* ===== TRẢ BUTTON ===== */
+        .tra-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 18px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #fff;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 0.83rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+        }
+
+        .tra-btn:hover {
+            background: linear-gradient(135deg, #15803d, #166534);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 72px 24px;
+        }
+
+        .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .empty-state h3 {
+            color: #334155;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            font-size: 0.88rem;
+            margin-bottom: 24px;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            padding: 10px 24px;
+            background: #6366f1;
+            color: #fff;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .empty-state a:hover {
+            background: #4f46e5;
+        }
+
+        @media (max-width: 640px) {
+            .main {
+                padding: 24px 16px;
+            }
+
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-logo">
+            <span>📚</span> Thư Viện
+        </div>
+        <div class="topbar-user">
+            <span class="topbar-greeting">Xin chào, <strong>
+                    <%= user.hoten %>
+                </strong></span>
+            <a href="/nguoimuon/books" class="btn-nav">📖 Danh sách sách</a>
+            <a href="/nguoimuon/logout" class="btn-logout">Đăng xuất</a>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+        <div class="page-header">
+            <div class="page-header-left">
+                <h2>📋 Sách Đang Mượn</h2>
+                <p>Danh sách sách bạn đang mượn</p>
+            </div>
+        </div>
+
+        <div class="table-card">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Mã sách</th>
+                        <th>Tên sách</th>
+                        <th>Ngày mượn</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (let i=0; i < danhsach.length; i++) { %>
+                        <% const item=danhsach[i]; %>
+                            <tr>
+                                <td style="color:#94a3b8; font-size:0.82rem;">
+                                    <%= i + 1 %>
+                                </td>
+                                <td><span class="code-badge">
+                                        <%= item.masach %>
+                                    </span></td>
+                                <td><span class="tensach-text">
+                                        <%= item.tensach %>
+                                    </span></td>
+                                <td><span class="ngay-text">📅 <%= item.ngaymuon %></span></td>
+                                <td>
+                                    <a href="/nguoimuon/tra/<%= item._id %>" class="tra-btn"
+                                        onclick="return confirm('Bạn muốn trả sách «<%= item.tensach %>»?')">
+                                        ↩ Trả sách
+                                    </a>
+                                </td>
+                            </tr>
+                            <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+
+</html>

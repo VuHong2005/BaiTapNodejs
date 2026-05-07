@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Sách</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            background: #1e1b4b;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-logo {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.88rem;
+        }
+
+        .topbar-user a {
+            color: #f87171;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 6px 14px;
+            border: 1px solid #f87171;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .topbar-user a:hover {
+            background: #f87171;
+            color: #fff;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            padding: 36px 32px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 1.4rem;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 3px;
+        }
+
+        .table-container {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            background: #f8fafc;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .code-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #eef2ff;
+            color: #6366f1;
+            font-family: monospace;
+        }
+
+        .soluong-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .soluong-badge.het {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .muon-btn {
+            padding: 6px 16px;
+            background: #6366f1;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .muon-btn:hover {
+            background: #4f46e5;
+        }
+
+        .muon-btn.disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-logo">📚 Thư Viện</div>
+        <div class="topbar-user">
+            <% if (user) { %>
+                <span>Xin chào, <strong>
+                        <%= user.hoten %>
+                    </strong></span>
+                <a href="/nguoimuon/mybooks">Sách mượn</a>
+                <a href="/nguoimuon/logout">Đăng xuất</a>
+                <% } else { %>
+                    <a href="/nguoimuon/login">Đăng nhập</a>
+                    <a href="/nguoimuon/register" style="border-color:#818cf8; color:#818cf8;">Đăng ký</a>
+                    <% } %>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+        <div class="page-header">
+            <div>
+                <h2>📖 Danh Sách Sách</h2>
+                <p>Tất cả sách hiện có trong thư viện</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã sách</th>
+                        <th>Tên sách</th>
+                        <th>Tác giả</th>
+                        <th>Nhà xuất bản</th>
+                        <th>Năm xuất bản</th>
+                        <th>Loại sách</th>
+                        <th>Số lượng</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (const item of sach) { %>
+                        <tr>
+                            <td><span class="code-badge">
+                                    <%= item.masach %>
+                                </span></td>
+                            <td><strong>
+                                    <%= item.tensach %>
+                                </strong></td>
+                            <td>
+                                <%= item.tacgia %>
+                            </td>
+                            <td>
+                                <%= item.nxb %>
+                            </td>
+                            <td>
+                                <%= item.namxuatban %>
+                            </td>
+                            <td>
+                                <%= item.loaisach %>
+                            </td>
+                            <td>
+                                <span class="soluong-badge <%= item.soluong == 0 ? 'het' : '' %>">
+                                    <%= item.soluong==0 ? 'Hết sách' : item.soluong + ' quyển' %>
+                                </span>
+                            </td>
+                            <td>
+                                <% if (item.soluong> 0) { %>
+                                    <a href="/nguoimuon/muon/<%= item._id %>" class="muon-btn"
+                                        onclick="return confirm('Bạn muốn mượn sách này?')">Mượn</a>
+                                    <% } else { %>
+                                        <span class="muon-btn disabled">Hết sách</span>
+                                        <% } %>
+                            </td>
+                        </tr>
+                        <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+
+</html>
